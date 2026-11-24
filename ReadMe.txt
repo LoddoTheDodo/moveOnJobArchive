@@ -1,26 +1,16 @@
-Kræver: Docker Desktop (kørende), PHP, Composer, Git
+Terminal 1: Elasticsearch
+cd C:\dev\moveOnJobArchive\JobArchive
+docker compose up -d
 
-1. Hent projektet
-   git clone https://github.com/LoddoTheDodo/moveOnJobArchive.git
-   cd moveOnJobArchive\JobArchive
+Terminal 2: Laravel-serveren
+cd C:\dev\moveOnJobArchive\JobArchive
+php artisan serve
 
-2. Start Elasticsearch
-   docker compose up -d
-   (vent ca. 1 minut, test med: curl.exe http://localhost:9200)
+Terminal 3: Vite/Bootstrap
+cd C:\dev\moveOnJobArchive\JobArchive
+npm run dev
 
-3. Opsæt Laravel
-   composer install
-   copy .env.example .env
-   php artisan key:generate
 
-4. Tilføj i .env
-   ELASTICSEARCH_HOST=http://localhost:9200
-
-5. Opret tabeller og fyld Elasticsearch
-   php artisan migrate
-   php artisan jobs:reindex
-
-DAGLIG BRUG
-   docker compose up -d     start
-   docker compose stop      stop (data beholdes)
-   docker compose down -v   fjern container OG data
+If fail -
+php artisan optimize:clear
+php artisan view:clear
