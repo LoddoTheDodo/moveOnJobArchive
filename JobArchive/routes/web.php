@@ -2,11 +2,18 @@
 
 use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
+use App\Http\Controllers\ArchivedJobController;
 
+<<<<<<< HEAD
 Route::get('/', function () {
     return view('welcome');
     
 })->name('home');
+=======
+Route::get('/', [ArchivedJobController::class, "index"])->name('home');
+
+Route::get('/jobs/{job}', [ArchivedJobController::class, 'show'])->name('jobs.show');
+>>>>>>> 63186e64d3f85804270fe97d0d56151a72996330
 
 Route::view('dashboard', 'dashboard')
     ->middleware(['auth', 'verified'])
