@@ -2,11 +2,11 @@
 
 @php
     $menu = [
-        'Find job',
-        'Få karriereråd',
-        'Udforsk arbejdspladser',
-        'Find graduateforløb',
-        'Senkarriere',
+        'Find job' => '#',
+        'Få karriereråd' => '#',
+        'Udforsk arbejdspladser' => route('firms'),
+        'Find graduateforløb' => '#',
+        'Senkarriere' => '#',
     ];
 @endphp
 
@@ -18,25 +18,30 @@
     <title>{{ $title }}</title>
 
     @vite(['resources/sass/app.scss', 'resources/js/app.js'])
-    <link rel="stylesheet" href="{{ asset('css/styles.css') }}">
 </head>
 <body>
-    <header class="bar">
-        <div class="links">
-            <a href="{{ route('login') }}">Log ind</a>
-            <a href="{{ route('register') }}">Opret profil</a>
-            <a href="#">In English</a>
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-jobbank-top py-2">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="{{ route('home') }}">Jobarkiv</a>
+            <div class="d-flex gap-3 small">
+                <a href="{{ route('login') }}" class="link-light text-decoration-none">Log ind</a>
+                <a href="{{ route('register') }}" class="link-light text-decoration-none">Opret profil</a>
+                <a href="#" class="link-light text-decoration-none">In English</a>
+            </div>
         </div>
-        <a href="{{ route('home') }}"><strong>Jobarkiv</strong></a>
-    </header>
+    </nav>
 
-    <nav class="nav">
-        <div class="links">
-            @foreach ($menu as $item)
-                <a href="#">{{ $item }}</a>
-            @endforeach
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-jobbank-sub py-2">
+        <div class="container">
+            <ul class="navbar-nav me-auto gap-2 small">
+                @foreach ($menu as $label => $url)
+                    <li class="nav-item">
+                        <a class="nav-link py-1" href="{{ $url }}">{{ $label }}</a>
+                    </li>
+                @endforeach
+            </ul>
+            <a href="#" class="btn btn-jobbank-green btn-sm">Er du arbejdsgiver?</a>
         </div>
-        <a href="#" class="cta">Er du arbejdsgiver?</a>
     </nav>
 
     {{ $slot }}
