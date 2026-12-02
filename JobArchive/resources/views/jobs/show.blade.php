@@ -38,11 +38,11 @@
 
     @php
         $companyName = $job['companyName'] ?? 'Ukendt virksomhed';
-        $companyInitials = collect(preg_split('/\s+/', trim($companyName)))
-            ->filter()
-            ->take(2)
-            ->map(fn ($word) => mb_substr($word, 0, 1))
-            ->implode('');
+        $companyWords = explode(' ', trim($companyName));
+        $companyInitials = mb_substr($companyWords[0], 0, 1);
+        if (isset($companyWords[1])) {
+            $companyInitials .= mb_substr($companyWords[1], 0, 1);
+        }
         $description = trim(strip_tags($job['extractedContent'] ?? ''));
     @endphp
 
@@ -83,7 +83,7 @@
 
                         @if (!empty($job['categories']))
                             <div class="d-flex flex-wrap gap-2 mb-3">
-                                @foreach (collect($job['categories'])->take(4) as $category)
+                                @foreach (array_slice($job['categories'], 0, 4) as $category)
                                     <span class="badge rounded-pill text-bg-light border fw-normal">
                                         {{ $category['title'] }}
                                     </span>
@@ -119,18 +119,18 @@
             <div class="container job-content-width">
                 <h2 class="h4 fw-bold mb-4">Anbefalede jobs</h2>
 
-                @if ($recommended->isEmpty())
+                @if (empty($recommended))
                     <p class="mb-0">Der blev ikke fundet lignende jobs.</p>
                 @else
                     <div class="row g-3">
                         @foreach ($recommended as $recommendedJob)
                             @php
                                 $recommendedCompany = $recommendedJob['companyName'] ?? 'Ukendt virksomhed';
-                                $recommendedInitials = collect(preg_split('/\s+/', trim($recommendedCompany)))
-                                    ->filter()
-                                    ->take(2)
-                                    ->map(fn ($word) => mb_substr($word, 0, 1))
-                                    ->implode('');
+                                $recommendedWords = explode(' ', trim($recommendedCompany));
+                                $recommendedInitials = mb_substr($recommendedWords[0], 0, 1);
+                                if (isset($recommendedWords[1])) {
+                                    $recommendedInitials .= mb_substr($recommendedWords[1], 0, 1);
+                                }
                             @endphp
                             <div class="col-12 col-md-6 col-lg-4">
                                 <article class="recommended-job-card">
