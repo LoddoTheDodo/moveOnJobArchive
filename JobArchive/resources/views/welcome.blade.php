@@ -1,3 +1,99 @@
+@php
+    $filters = [
+        [
+            'label' => 'Din uddannelse',
+            'name' => 'education',
+            'type' => 'checkbox',
+            'options' => [
+                'Administration',
+                'Anlæg, Byggeri & Konstruktion',
+                'Arkitektur, Kunst & Design',
+                'Elektro & Telekommunikation',
+                'Fødevarer & Veterinær',
+                'Human Resources',
+                'Humaniora',
+                'IT',
+                'Jura',
+                'Kemi, Biotek & Materialer',
+                'Klima, Miljø & Energi',
+                'Landbrug & Natur',
+                'Marketing & Business',
+                'Maskin & Design',
+                'Matematik, Fysik & Nano',
+                'Medicinal & Sundhed',
+                'Naturvidenskab',
+                'Organisation & Ledelse',
+                'Produktion, Logistik & Transport',
+                'Samfundsvidenskab',
+                'Sprog, Media & Kommunikation',
+                'Teknik & Teknologi',
+                'Undervisning & Pædagogik',
+                'Økonomi & Revision',
+            ],
+        ],
+        [
+            'label' => 'Ønsket jobtype',
+            'name' => 'jobtype',
+            'type' => 'checkbox',
+            'options' => [
+                'Fuldtidsjob',
+                'Graduate/trainee',
+                'Deltidsjob',
+                'Vikariat',
+                'Ph.d. & Postdoc',
+                'Freelance',
+                'Iværksætterprojekt',
+                'Studiejob',
+                'Studieprojekt/speciale',
+                'Praktikplads',
+                'Event',
+            ],
+        ],
+        [
+            'label' => 'I området',
+            'name' => 'area',
+            'type' => 'checkbox',
+            'options' => [
+                'Storkøbenhavn',
+                'Nordsjælland',
+                'Østsjælland',
+                'Vestsjælland',
+                'Sydsjælland & Øer',
+                'Fyn',
+                'Sønderjylland',
+                'Sydvestjylland (Esbjerg)',
+                'Vestjylland',
+                'Sydøstjylland',
+                'Midtjylland',
+                'Østjylland (Aarhus)',
+                'Nordjylland',
+                'Bornholm',
+                'Øresundsregionen',
+                'Grønland & Færøerne',
+                'Udlandet (Sverige)',
+                'Udlandet (Norge)',
+                'Udlandet (øvrige)',
+            ],
+        ],
+        [
+            'label' => 'Søgeperiode',
+            'name' => 'period',
+            'type' => 'radio',
+            'options' => [
+                'Seneste år',
+                'Seneste 2 år',
+                'Seneste 3 år',
+                'Seneste 5 år',
+            ],
+        ],
+    ];
+
+    $firms = [
+        ['name' => 'Sydbank ApS', 'short' => 'Sydbank', 'active' => 2, 'inactive' => 10, 'link' => route('firms')],
+        ['name' => 'Aalborg Universitet (AAU)', 'short' => 'AAU', 'active' => 3, 'inactive' => 28, 'link' => '#'],
+    ];
+@endphp
+
 <x-site title="Jobarkiv">
     <section class="bg-white border-bottom py-5">
         <div class="container" style="max-width: 900px;">
@@ -9,36 +105,60 @@
                 </p>
             </div>
 
-            <h2 class="h5 text-center fw-semibold mb-3">Søgning og filtering</h2>
+            <h2 class="h4 text-center fw-normal mb-3">Søgning og filtering</h2>
 
-            <div class="row g-2 mb-4">
-                @foreach (['Din uddannelse', 'Ønsket jobtype', 'I området', 'Søgeperiode'] as $filter)
-                    <div class="col-6 col-md-3">
-                        <button type="button" class="btn btn-jobbank-green w-100">{{ $filter }}</button>
+            <form method="GET" action="#">
+                <div class="row g-3 mb-4">
+                    @foreach ($filters as $filter)
+                        <div class="col-6 col-md-3">
+                            <div class="dropdown">
+                                <button type="button" class="btn btn-jobbank-green rounded-pill w-100 dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+                                    {{ $filter['label'] }}
+                                </button>
+                                <ul class="dropdown-menu w-100 p-2" style="max-height: 320px; overflow-y: auto;">
+                                    @foreach ($filter['options'] as $option)
+                                        <li>
+                                            <div class="form-check">
+                                                <input
+                                                    class="form-check-input"
+                                                    type="{{ $filter['type'] }}"
+                                                    name="{{ $filter['name'] }}{{ $filter['type'] === 'checkbox' ? '[]' : '' }}"
+                                                    value="{{ $option }}"
+                                                    id="{{ $filter['name'] }}-{{ $loop->index }}"
+                                                    @checked(in_array($option, (array) request($filter['name'], [])))
+                                                >
+                                                <label class="form-check-label small" for="{{ $filter['name'] }}-{{ $loop->index }}">
+                                                    {{ $option }}
+                                                </label>
+                                            </div>
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+
+                <div class="row g-3 align-items-center">
+                    <div class="col-md-4 small text-muted">
+                        Ord, som skal indgå i søgningen. Brug gåseøjne til et udtryk, fx "digital marketing".
                     </div>
-                @endforeach
-            </div>
-
-            <div class="row g-3 align-items-center">
-                <div class="col-md-4 small text-muted">
-                    Ord, som skal indgå i søgningen. Brug gåseøjne til et udtryk, fx "digital marketing".
+                    <div class="col-md-8">
+                        <div class="d-flex gap-3">
+                            <input type="text" name="q" value="{{ request('q') }}" class="form-control rounded-pill border-success-subtle" placeholder="Søgeord til at indsnævre resultatet">
+                            <button type="submit" class="btn btn-dark rounded-circle flex-shrink-0" style="width: 44px; height: 44px;" aria-label="Søg">
+                                <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"/></svg>
+                            </button>
+                        </div>
+                    </div>
                 </div>
-                <div class="col-md-8">
-                    <form class="d-flex gap-2" method="GET" action="#">
-                        <input type="text" name="q" class="form-control" placeholder="Søgeord til at indsnævre resultatet">
-                        <button type="submit" class="btn btn-dark px-3" aria-label="Søg">Søg</button>
-                    </form>
-                </div>
-            </div>
+            </form>
         </div>
     </section>
 
     <main class="container py-5" style="max-width: 780px;">
         <div class="d-flex flex-column gap-4">
-            @foreach ([
-                ['name' => 'Sydbank ApS', 'short' => 'Sydbank', 'active' => 2, 'inactive' => 10, 'link' => route('firms')],
-                ['name' => 'Aalborg Universitet (AAU)', 'short' => 'AAU', 'active' => 3, 'inactive' => 28, 'link' => '#'],
-            ] as $firm)
+            @foreach ($firms as $firm)
                 <div class="card border-0 shadow-sm overflow-hidden">
                     <div class="bg-black" style="height: 220px;"></div>
                     <div class="card-body p-4">

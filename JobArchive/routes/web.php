@@ -4,10 +4,8 @@ use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
 use App\Http\Controllers\ArchivedJobController;
 
-<<<<<<< HEAD
 Route::get('/', function () {
     return view('welcome');
-    
 })->name('home');
 =======
 Route::get('/', [ArchivedJobController::class, "index"])->name('home');
