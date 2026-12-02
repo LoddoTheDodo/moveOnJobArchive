@@ -7,11 +7,9 @@ use App\Http\Controllers\ArchivedJobController;
 Route::get('/', function () {
     return view('welcome');
 })->name('home');
-=======
 Route::get('/', [ArchivedJobController::class, "index"])->name('home');
 
 Route::get('/jobs/{job}', [ArchivedJobController::class, 'show'])->name('jobs.show');
->>>>>>> 63186e64d3f85804270fe97d0d56151a72996330
 
 Route::view('dashboard', 'dashboard')
     ->middleware(['auth', 'verified'])
@@ -24,7 +22,7 @@ Route::middleware(['auth'])->group(function () {
     Volt::route('settings/profile', 'settings.profile')->name('settings.profile');
     Volt::route('settings/password', 'settings.password')->name('settings.password');
     Volt::route('settings/appearance', 'settings.appearance')->name('settings.appearance');
-    
+
 });
 
 require __DIR__.'/auth.php';
