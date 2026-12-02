@@ -184,7 +184,7 @@
                         </div>
 
                         <div class="d-flex justify-content-center align-items-center gap-2">
-                            <a href="#" class="btn btn-outline-secondary btn-sm rounded-pill px-3">Se alle jobs</a>
+                            <a href="{{ route("jobs.show", ["job" => $companyInfo["companyName"]]) }}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">Se alle jobs</a>
 
                             @if ($companyInfo["companyUnsolicitedApplications"] === "1")
                                 <span class="small text-muted">eller</span>
