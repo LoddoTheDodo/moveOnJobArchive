@@ -87,14 +87,10 @@
                     $companyInfo = $result["hits"]["hits"]["hits"][0]["_source"];
                 @endphp
                 <div class="card border-0 shadow-sm overflow-hidden">
-                    <div class="bg-dark" style="height: 220px;"></div>
                     <div class="card-body p-4">
                         <div class="row align-items-center mb-4">
                             <div class="col-sm-5">
-                                <span class="fw-bold fs-4 text-danger">{{$companyInfo["companyName"]}}</span>
-                            </div>
-                            <div class="col-sm-7 text-sm-end">
-                                <h3 class="h5 fw-bold mb-0">{{$companyInfo["companyName"]}}</h3>
+                                <span class="fw-bold fs-4">{{$companyInfo["companyName"]}}</span>
                             </div>
                         </div>
 
