@@ -45,6 +45,18 @@ class ArchivedJobController extends Controller
         }
 
         return view('welcome', compact('query', 'results'));
+use JobArchive\App\elasticsearch\Search;
+
+class ArchivedJobController extends Controller
+{
+
+    public function index(Request $request, Search $search) {
+
+        $iPage = $request->query("page") ?? 1;
+
+        $cCollection = $search->getArchivedJobs($iPage);
+
+        return view("welcome", ["results" => $cCollection]);
     }
 
     public function show(string $job, Client $client)
@@ -111,4 +123,5 @@ class ArchivedJobController extends Controller
 
         return view('jobs.show', compact('job', 'recommended'));
     }
+
 }
