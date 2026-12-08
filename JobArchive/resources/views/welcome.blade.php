@@ -173,7 +173,7 @@
                     // graph data
                     $selectedPeriod = request("period");
 
-                    $periods = [
+                    $aPeriods = [
                         "Seneste år" => ["modify" => "-1 year", "max_value" => 366],
                         "Seneste 2 år" => ["modify" => "-2 years", "max_value" => 731],
                         "Seneste 3 år" => ["modify" => "-3 years", "max_value" => 1096],
@@ -182,7 +182,7 @@
                     ];
 
                     $dStartDate = new DateTime();
-                    $dStartDate->modify($periods[$selectedPeriod]["modify"] ?? $periods["Seneste 5 år"]["modify"]);
+                    $dStartDate->modify($aPeriods[$selectedPeriod]["modify"] ?? $aPeriods["Seneste 5 år"]["modify"]);
 
                     $dEndDate = new DateTime();
 
@@ -192,7 +192,7 @@
 
                     $aJobDates = array_map(fn ($aJob) => $aJob["key_as_string"], $result["jobs_dates"]["buckets"]);
 
-                    $lines = [];
+                    $aLines = [];
 
                     foreach($pPeriod as $iIndex => $dDate) {
                         $sDate = $dDate->format('Y-m-d');
@@ -203,7 +203,7 @@
                         } else {
                             $oPoint = new Point(x: $iIndex, y: 0);
                         }
-                        array_push($lines, $oPoint);
+                        array_push($aLines, $oPoint);
                     }
 
                     $oChart = new Chart(
@@ -215,14 +215,14 @@
                         rightMargin: 0,
                         grid: new Grid(thickness: 0),
                         background: "none",
-                        xAxis: new XAxis(formatter: Formatter::hidden(), color: "#F8F9FA", maxValue: $periods[$selectedPeriod]["max_value"] ?? $periods["Seneste 5 år"]["max_value"]),
+                        xAxis: new XAxis(formatter: Formatter::hidden(), color: "#F8F9FA", maxValue: $aPeriods[$selectedPeriod]["max_value"] ?? $aPeriods["Seneste 5 år"]["max_value"]),
                         yAxis: new YAxis(formatter: Formatter::hidden()),
                         series: [
                             new Lines(
                                 lines: [
                                     new Line(
                                         size: 2,
-                                        points: $lines,
+                                        points: $aLines,
                                         color: "#88aa2b",
                                         curve: 2
                                     )
