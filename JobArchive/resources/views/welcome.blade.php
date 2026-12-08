@@ -103,7 +103,7 @@
 
             <h2 class="h4 text-center fw-normal mb-3">Søgning og filtering</h2>
 
-            <form method="GET" action="{{ route('home') }}">
+            <form method="GET" action="{{ route('jobs.search') }}">
                 <div class="row g-3 mb-4">
                     @foreach ($filters as $filter)
                         <div class="col-6 col-md-3">
@@ -145,7 +145,6 @@
                                 type="text"
                                 name="q"
                                 class="form-control"
-                                value="{{ $query }}"
                                 placeholder="Søgeord til at indsnævre resultatet"
                                 aria-label="Søgeord"
                             >
@@ -159,52 +158,6 @@
         </div>
     </section>
 
-    @if ($query !== '')
-        <main class="container py-5" style="max-width: 900px;">
-            <div class="d-flex align-items-baseline justify-content-between gap-3 mb-4">
-                <h2 class="h4 fw-bold mb-0">Søgeresultater</h2>
-                <span class="text-muted small">
-                    {{ count($results) }} resultater for "{{ $query }}"
-                </span>
-            </div>
-
-            @if (empty($results))
-                <div class="alert alert-light border">
-                    Ingen jobs matcher din søgning. Prøv et andet søgeord.
-                </div>
-            @else
-                <div class="d-flex flex-column gap-3">
-                    @foreach ($results as $result)
-                        <article class="card border-0 shadow-sm">
-                            <div class="card-body p-4">
-                                <div class="d-flex flex-column flex-md-row justify-content-between gap-3">
-                                    <div>
-                                        <p class="small text-muted mb-1">
-                                            {{ $result['companyName'] ?? 'Ukendt virksomhed' }}
-                                        </p>
-                                        <h3 class="h5 fw-bold mb-2">{{ $result['title'] ?? 'Jobopslag' }}</h3>
-                                        <p class="text-muted mb-2">
-                                            {{ $result['companyPrimaryAddressZip'] ?? '' }}
-                                            {{ $result['companyPrimaryAddressCity'] ?? '' }}
-                                        </p>
-                                        <p class="mb-0">
-                                            {{ \Illuminate\Support\Str::limit(strip_tags($result['extractedContent'] ?? ''), 240) }}
-                                        </p>
-                                    </div>
-                                    <div class="d-flex align-items-md-end">
-                                        <a href="{{ route('jobs.show', $result['id']) }}"
-                                           class="btn btn-success btn-sm rounded-pill px-3">
-                                            Se jobbet
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-                        </article>
-                    @endforeach
-                </div>
-            @endif
-        </main>
-    @else
     <main class="container py-5" style="max-width: 780px;">
         <div class="d-flex flex-column gap-4">
 
@@ -237,7 +190,7 @@
                         </div>
 
                         <div class="d-flex justify-content-center align-items-center gap-2">
-                            <a href="{{ route('home', ['q' => $companyInfo['companyName']]) }}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">Se alle jobs</a>
+                            <a href="{{ route('jobs.search', ['q' => $companyInfo['companyName']]) }}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">Se alle jobs</a>
 
                             @if ((int) ($companyInfo["companyUnsolicitedApplications"] ?? 0) === 1)
                                 <span class="small text-muted">eller</span>
@@ -251,6 +204,5 @@
             <x-pagination :results="$results" routeName="home" />
         </div>
     </main>
-    @endif
 
 </x-site>

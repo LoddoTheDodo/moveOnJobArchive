@@ -1,11 +1,14 @@
 <?php
 
 use App\Http\Controllers\ArchivedJobController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\JobSearchController;
 use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
 
-Route::get('/', [ArchivedJobController::class, 'index'])->name('home');
+Route::get('/', [HomeController::class, 'index'])->name('home');
 
+Route::get('/jobs/search', [JobSearchController::class, 'search'])->name('jobs.search');
 Route::get('/jobs/{job}', [ArchivedJobController::class, 'show'])->name('jobs.show');
 
 Route::view('dashboard', 'dashboard')

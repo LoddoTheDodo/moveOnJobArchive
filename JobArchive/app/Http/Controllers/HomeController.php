@@ -1,0 +1,20 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\elasticsearch\Search;
+use Illuminate\Http\Request;
+
+class HomeController extends Controller
+{
+    public function index(Request $request, Search $search)
+    {
+        $validated = $request->validate([
+            'page' => ['sometimes', 'integer', 'min:1'],
+        ]);
+
+        $results = $search->getArchivedJobs((int) ($validated['page'] ?? 1));
+
+        return view('welcome', compact('results'));
+    }
+}
