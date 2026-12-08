@@ -5,10 +5,6 @@ use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
 
 Route::get('/', [ArchivedJobController::class, 'index'])->name('home');
-Route::get('/', function () {
-    return view('welcome');
-})->name('home');
-Route::get('/', [ArchivedJobController::class, "index"])->name('home');
 
 Route::get('/jobs/{job}', [ArchivedJobController::class, 'show'])->name('jobs.show');
 

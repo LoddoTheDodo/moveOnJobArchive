@@ -1,6 +1,6 @@
 <?php
 
-namespace JobArchive\App\elasticsearch;
+namespace App\elasticsearch;
 
 use Elastic\Elasticsearch\Client;
 use Illuminate\Pagination\LengthAwarePaginator;
