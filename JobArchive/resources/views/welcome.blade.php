@@ -171,9 +171,18 @@
                     $companyInfo = $result["hits"]["hits"]["hits"][0]["_source"];
 
                     // graph data
+                    $selectedPeriod = request("period");
+
+                    $periods = [
+                        "Seneste år" => ["modify" => "-1 year", "max_value" => 366],
+                        "Seneste 2 år" => ["modify" => "-2 years", "max_value" => 731],
+                        "Seneste 3 år" => ["modify" => "-3 years", "max_value" => 1096],
+                        "Seneste 4 år" => ["modify" => "-4 years", "max_value" => 1461],
+                        "Seneste 5 år" => ["modify" => "-5 years", "max_value" => 1827]
+                    ];
 
                     $dStartDate = new DateTime();
-                    $dStartDate->modify('-5 years');
+                    $dStartDate->modify($periods[$selectedPeriod]["modify"] ?? $periods["Seneste 5 år"]["modify"]);
 
                     $dEndDate = new DateTime();
 
@@ -206,7 +215,7 @@
                         rightMargin: 0,
                         grid: new Grid(thickness: 0),
                         background: "none",
-                        xAxis: new XAxis(formatter: Formatter::hidden(), color: "#F8F9FA", maxValue: 1900),
+                        xAxis: new XAxis(formatter: Formatter::hidden(), color: "#F8F9FA", maxValue: $periods[$selectedPeriod]["max_value"] ?? $periods["Seneste 5 år"]["max_value"]),
                         yAxis: new YAxis(formatter: Formatter::hidden()),
                         series: [
                             new Lines(
