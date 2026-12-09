@@ -1,72 +1,109 @@
-@php
-    $jobs = [
-        [
-            'title' => 'Økonomimedarbejder - Koncernøkonomi',
-            'date' => '01-10-2022',
-            'text' => 'AL Sydbank søger en all-round økonomimedarbejder der kan lide at have mange bolde i luften. Da vi står midt i en fusion, vil det være en omskiftelig hverdag, som er præget af et mix af rutineopgaver og ad hoc-opgaver. Du vil være omgivet af dygtige og engagerede kolleger i et uformelt arbejdsmiljø.',
-        ],
-        [
-            'title' => 'Overterapeut til sundheds- og omsorgspladser, Sygehus Lillebælt',
-            'date' => '01-10-2022',
-            'text' => 'Synes du, at udviklingen i sundhedsvæsenet lige nu byder på spændende muligheder og udfordringer? Har du evnerne og motivationen til at gå forrest, når det gælder rehabilitering og tværfagligt samarbejde – og vil du være med til at skabe de bedst mulige borgerforløb på sundheds- og omsorgspladserne? Så har vi en unik stilling til dig.',
-        ],
-    ];
+<x-site title="Jobs og virksomheder">
+    <section class="bg-white border-bottom py-5">
+        <div class="container" style="max-width: 900px;">
+            <div class="text-center mb-4">
+                <h1 class="fw-bold mb-3">Find jobs i jobarkivet</h1>
+                <p class="text-muted mb-0">
+                    Søg i tidligere jobopslag, eller udforsk virksomheder og deres jobhistorik.
+                </p>
+            </div>
 
-    $companies = [
-        ['name' => 'Aalborg Universitet (AAU)', 'city' => 'Aalborg'],
-        ['name' => 'work-live-stay southern denmark', 'city' => 'Vejle'],
-        ['name' => 'Wedio ApS', 'city' => 'Aalborg'],
-    ];
-@endphp
-
-<x-site title="Sydbank ApS">
-    <section class="bg-white py-5">
-        <div class="container d-flex justify-content-between align-items-center">
-            <div class="bg-black" style="width: 380px; height: 80px;"></div>
-            <h1 class="h2 fw-bold mb-0">Sydbank ApS</h1>
+            <form method="GET" action="{{ route('firms') }}" class="d-flex gap-2">
+                <input
+                    type="search"
+                    name="q"
+                    class="form-control"
+                    value="{{ $query }}"
+                    placeholder="Jobtitel, virksomhed eller søgeord"
+                    aria-label="Søg efter jobs"
+                >
+                <button type="submit" class="btn btn-jobbank-green px-4">Søg</button>
+            </form>
         </div>
     </section>
 
     <section class="section-gray py-5">
-        <div class="container">
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h2 class="h3 fw-bold mb-0">Inaktive jobs</h2>
-                <a href="#" class="btn btn-outline-dark rounded-pill px-4">Skift til aktive jobs</a>
+        <div class="container" style="max-width: 900px;">
+            <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-4">
+                <h2 class="h3 fw-bold mb-0">
+                    {{ $query === '' ? 'Seneste jobopslag' : 'Søgeresultater' }}
+                </h2>
+                @if ($query !== '')
+                    <span class="text-muted">{{ count($results) }} jobs for "{{ $query }}"</span>
+                @endif
             </div>
 
-            @foreach ($jobs as $job)
-                <article class="card border-0 rounded-4 p-4 mb-4">
-                    <h3 class="h5 fw-bold">{{ $job['title'] }}</h3>
-                    <small class="text-muted mb-3">Oprettet: {{ $job['date'] }}</small>
-                    <p>{{ $job['text'] }}</p>
-                    <div class="text-end">
-                        <a href="{{ $loop->first ? route('job') : '#' }}" class="btn btn-jobbank-green rounded-pill px-4">Vis jobbet</a>
-                    </div>
-                </article>
-            @endforeach
+            @if (empty($results))
+                <p class="card border-0 rounded-4 p-4 mb-0">
+                    Ingen jobs matcher søgningen. Prøv et andet søgeord.
+                </p>
+            @else
+                @foreach ($results as $job)
+                    <article class="card border-0 rounded-4 p-4 mb-4">
+                        <p class="small text-muted mb-1">
+                            {{ $job['companyName'] ?? 'Ukendt virksomhed' }}
+                        </p>
+                        <h3 class="h5 fw-bold mb-2">{{ $job['title'] ?? 'Jobopslag' }}</h3>
+                        @if (!empty($job['found']))
+                            <small class="text-muted mb-2">
+                                Oprettet: {{ \Illuminate\Support\Carbon::parse($job['found'])->format('d-m-Y') }}
+                            </small>
+                        @endif
+                        <p class="small text-muted mb-3">
+                            {{ $job['companyPrimaryAddress'] ?? '' }}
+                            {{ $job['companyPrimaryAddressZip'] ?? '' }}
+                            {{ $job['companyPrimaryAddressCity'] ?? '' }}
+                        </p>
+                        <p>{{ \Illuminate\Support\Str::limit(strip_tags($job['extractedContent'] ?? ''), 350) }}</p>
+                        <div class="text-end">
+                            <a href="{{ route('jobs.show', $job['id']) }}"
+                               class="btn btn-jobbank-green rounded-pill px-4">
+                                Vis jobbet
+                            </a>
+                        </div>
+                    </article>
+                @endforeach
+            @endif
         </div>
     </section>
 
     <section class="section-green py-5">
-        <div class="container">
-            <h2 class="h3 fw-bold mb-4">Anbefalede firma</h2>
+        <div class="container" style="max-width: 1100px;">
+            <h2 class="h3 fw-bold mb-2">Firmaer at udforske</h2>
+            <p class="text-muted mb-4">Virksomhederne vises efter antal arkiverede jobopslag.</p>
+
             <div class="row g-4">
                 @foreach ($companies as $company)
-                    <div class="col-md-4">
-                        <article class="card border-0 rounded-4 overflow-hidden text-center h-100">
-                            <div class="bg-black" style="height: 120px;"></div>
-                            <div class="bg-black mx-auto mt-4" style="width: 60px; height: 60px;"></div>
-                            <h3 class="h6 fw-bold mt-3">{{ $company['name'] }}</h3>
-                            <div class="d-flex justify-content-between small text-muted border-top mx-4 pt-2 mt-3">
-                                <span>{{ $company['city'] }}</span>
-                                <a href="#" class="text-muted">Profil</a>
-                                <a href="#" class="text-muted">Talentefterspørgsel</a>
-                            </div>
-                            <div class="p-3">
-                                <a href="#" class="btn btn-jobbank-green rounded-pill px-4">Vis jobs</a>
-                            </div>
-                        </article>
-                    </div>
+                    @php
+                        $companyInfo = $company['hits']['hits']['hits'][0]['_source'] ?? [];
+                    @endphp
+                    @if (!empty($companyInfo['companyName']))
+                        <div class="col-md-6 col-lg-4">
+                            <article class="card border-0 rounded-4 overflow-hidden text-center h-100">
+                                <div class="bg-dark text-white d-flex align-items-center justify-content-center"
+                                     style="height: 90px;">
+                                    <span class="h2 fw-bold mb-0">
+                                        {{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($companyInfo['companyName'], 0, 2)) }}
+                                    </span>
+                                </div>
+                                <div class="p-4">
+                                    <h3 class="h5 fw-bold">{{ $companyInfo['companyName'] }}</h3>
+                                    <p class="small text-muted mb-3">
+                                        {{ $companyInfo['companyPrimaryAddress'] ?? '' }}
+                                        {{ $companyInfo['companyPrimaryAddressZip'] ?? '' }}
+                                        {{ $companyInfo['companyPrimaryAddressCity'] ?? '' }}
+                                    </p>
+                                    <p class="small text-muted">
+                                        {{ $company['doc_count'] }} arkiverede jobs
+                                    </p>
+                                    <a href="{{ route('firms', ['q' => $companyInfo['companyName']]) }}"
+                                       class="btn btn-jobbank-green rounded-pill px-4">
+                                        Se firmaets jobs
+                                    </a>
+                                </div>
+                            </article>
+                        </div>
+                    @endif
                 @endforeach
             </div>
         </div>

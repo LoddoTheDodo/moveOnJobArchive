@@ -14,7 +14,7 @@ Route::get('/jobs/{job}', [ArchivedJobController::class, 'show'])->name('jobs.sh
 Route::view('dashboard', 'dashboard')
     ->middleware(['auth', 'verified'])
     ->name('dashboard');
-Route::view('/firms', 'firms')->name('firms');
+Route::get('/firms', [JobSearchController::class, 'search'])->name('firms');
 Route::view('/job', 'job')->name('job');
 Route::middleware(['auth'])->group(function () {
     Route::redirect('settings', 'settings/profile');

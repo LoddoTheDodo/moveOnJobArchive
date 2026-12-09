@@ -103,7 +103,7 @@
 
             <h2 class="h4 text-center fw-normal mb-3">Søgning og filtering</h2>
 
-            <form method="GET" action="{{ route('jobs.search') }}">
+            <form method="GET" action="{{ route('firms') }}">
                 <div class="row g-3 mb-4">
                     @foreach ($filters as $filter)
                         <div class="col-6 col-md-3">
@@ -190,7 +190,7 @@
                         </div>
 
                         <div class="d-flex justify-content-center align-items-center gap-2">
-                            <a href="{{ route('jobs.search', ['q' => $companyInfo['companyName']]) }}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">Se alle jobs</a>
+                            <a href="{{ route('firms', ['q' => $companyInfo['companyName']]) }}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">Se alle jobs</a>
 
                             @if ((int) ($companyInfo["companyUnsolicitedApplications"] ?? 0) === 1)
                                 <span class="small text-muted">eller</span>

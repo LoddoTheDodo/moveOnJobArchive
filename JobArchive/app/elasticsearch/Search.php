@@ -28,7 +28,14 @@ class Search {
                         "aggregations" => [
                             "hits" => [
                                 "top_hits" => [
-                                    "_source" => ["companyName", "companyUrl", "companyUnsolicitedApplications"],
+                                    "_source" => [
+                                        "companyName",
+                                        "companyUrl",
+                                        "companyUnsolicitedApplications",
+                                        "companyPrimaryAddress",
+                                        "companyPrimaryAddressZip",
+                                        "companyPrimaryAddressCity",
+                                    ],
                                     "size" => 1
                                 ]
                             ],

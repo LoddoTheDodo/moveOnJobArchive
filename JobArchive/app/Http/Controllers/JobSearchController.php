@@ -3,12 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\elasticsearch\Indexer;
+use App\elasticsearch\Search;
 use Elastic\Elasticsearch\Client;
 use Illuminate\Http\Request;
 
 class JobSearchController extends Controller
 {
-    public function search(Request $request, Client $client)
+    public function search(Request $request, Client $client, Search $companySearch)
     {
         $validated = $request->validate([
             'q' => ['nullable', 'string', 'max:200'],
@@ -16,12 +17,9 @@ class JobSearchController extends Controller
         $query = trim($validated['q'] ?? '');
         $results = [];
 
-        if ($query !== '') {
-            $response = $client->search([
-                'index' => Indexer::INDEX_NAME,
-                'body' => [
-                    'size' => 20,
-                    'query' => [
+        $searchQuery = $query === ''
+            ? ['match_all' => new \stdClass()]
+            : [
                         'multi_match' => [
                             'query' => $query,
                             'fields' => [
@@ -32,17 +30,25 @@ class JobSearchController extends Controller
                             ],
                             'operator' => 'and',
                         ],
-                    ],
-                ],
-            ])->asArray();
+                    ];
 
-            foreach ($response['hits']['hits'] ?? [] as $hit) {
-                $job = $hit['_source'];
-                $job['id'] = (string) $hit['_id'];
-                $results[] = $job;
-            }
+        $response = $client->search([
+            'index' => Indexer::INDEX_NAME,
+            'body' => [
+                'size' => 20,
+                'query' => $searchQuery,
+                'sort' => $query === '' ? [['found' => ['order' => 'desc']]] : [],
+            ],
+        ])->asArray();
+
+        foreach ($response['hits']['hits'] ?? [] as $hit) {
+            $job = $hit['_source'];
+            $job['id'] = (string) $hit['_id'];
+            $results[] = $job;
         }
 
-        return view('jobs.search', compact('query', 'results'));
+        $companies = $companySearch->getArchivedJobs(1);
+
+        return view('firms', compact('query', 'results', 'companies'));
     }
 }
