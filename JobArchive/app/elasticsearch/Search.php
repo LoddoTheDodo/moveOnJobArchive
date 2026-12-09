@@ -1,6 +1,6 @@
 <?php
 
-namespace JobArchive\App\elasticsearch;
+namespace App\elasticsearch;
 
 use Elastic\Elasticsearch\Client;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -28,7 +28,14 @@ class Search {
                         "aggregations" => [
                             "hits" => [
                                 "top_hits" => [
-                                    "_source" => ["companyName", "companyUrl", "companyUnsolicitedApplications"],
+                                    "_source" => [
+                                        "companyName",
+                                        "companyUrl",
+                                        "companyUnsolicitedApplications",
+                                        "companyPrimaryAddress",
+                                        "companyPrimaryAddressZip",
+                                        "companyPrimaryAddressCity",
+                                    ],
                                     "size" => 1
                                 ]
                             ],
