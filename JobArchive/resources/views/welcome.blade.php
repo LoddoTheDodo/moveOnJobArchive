@@ -1,3 +1,12 @@
+@use('Maantje\Charts\Chart')
+@use('Maantje\Charts\Line\Line')
+@use('Maantje\Charts\Line\Lines')
+@use('Maantje\Charts\Line\Point')
+@use('Maantje\Charts\XAxis')
+@use('Maantje\Charts\YAxis')
+@use('Maantje\Charts\Formatter')
+@use('Maantje\Charts\Grid')
+
 @php
     $filters = [
         [
@@ -164,7 +173,69 @@
             @foreach ($results as $result)
 
                 @php
+                    // company data
                     $companyInfo = $result["hits"]["hits"]["hits"][0]["_source"];
+
+                    // graph data
+                    $selectedPeriod = request("period");
+
+                    $aPeriods = [
+                        "Seneste år" => ["modify" => "-1 year", "max_value" => 366],
+                        "Seneste 2 år" => ["modify" => "-2 years", "max_value" => 731],
+                        "Seneste 3 år" => ["modify" => "-3 years", "max_value" => 1096],
+                        "Seneste 4 år" => ["modify" => "-4 years", "max_value" => 1461],
+                        "Seneste 5 år" => ["modify" => "-5 years", "max_value" => 1827]
+                    ];
+
+                    $dStartDate = new DateTime();
+                    $dStartDate->modify($aPeriods[$selectedPeriod]["modify"] ?? $aPeriods["Seneste 5 år"]["modify"]);
+
+                    $dEndDate = new DateTime();
+
+                    $iInterval = new DateInterval('P1D');
+
+                    $pPeriod = new DatePeriod($dStartDate, $iInterval, $dEndDate);
+
+                    $aJobDates = array_map(fn ($aJob) => $aJob["key_as_string"], $result["jobs_dates"]["buckets"]);
+
+                    $aLines = [];
+
+                    foreach($pPeriod as $iIndex => $dDate) {
+                        $sDate = $dDate->format('Y-m-d');
+                        $sJobDate = array_search($sDate, $aJobDates);
+
+                        if ($sJobDate) {
+                            $oPoint = new Point(x: $iIndex, y: $result["jobs_dates"]["buckets"][$sJobDate]['doc_count']);
+                        } else {
+                            $oPoint = new Point(x: $iIndex, y: 0);
+                        }
+                        array_push($aLines, $oPoint);
+                    }
+
+                    $oChart = new Chart(
+                        width: 370,
+                        height: 64,
+                        topMargin: 0,
+                        bottomMargin: 0,
+                        leftMargin: 0,
+                        rightMargin: 0,
+                        grid: new Grid(thickness: 0),
+                        background: "none",
+                        xAxis: new XAxis(formatter: Formatter::hidden(), color: "#F8F9FA", maxValue: $aPeriods[$selectedPeriod]["max_value"] ?? $aPeriods["Seneste 5 år"]["max_value"]),
+                        yAxis: new YAxis(formatter: Formatter::hidden()),
+                        series: [
+                            new Lines(
+                                lines: [
+                                    new Line(
+                                        size: 2,
+                                        points: $aLines,
+                                        color: "#88aa2b",
+                                        curve: 2
+                                    )
+                                ]
+                            )
+                        ]
+                    )
                 @endphp
                 <div class="card border-0 shadow-sm overflow-hidden">
                     <div class="card-body p-4">
@@ -184,7 +255,11 @@
                             <div class="col-sm-7">
                                 <div class="p-3 rounded bg-light border h-100">
                                     <div class="small text-uppercase text-muted fw-semibold mb-2">Trend i jobhistorik</div>
-                                    <div class="bg-black rounded w-100" style="height: 64px;"></div>
+                                    <div class="chart-container rounded w-100">
+                                        @php
+                                            echo $oChart->render();
+                                        @endphp
+                                    </div>
                                 </div>
                             </div>
                         </div>
