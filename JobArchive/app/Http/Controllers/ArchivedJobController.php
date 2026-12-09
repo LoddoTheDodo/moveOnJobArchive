@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\elasticsearch\Indexer;
 use Elastic\Elasticsearch\Client;
 use Illuminate\Http\Request;
-use JobArchive\App\elasticsearch\Search;
+use App\elasticsearch\Search;
 
 class ArchivedJobController extends Controller
 {

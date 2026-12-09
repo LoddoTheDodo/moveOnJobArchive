@@ -1,6 +1,6 @@
 <?php
 
-namespace JobArchive\App\elasticsearch;
+namespace App\elasticsearch;
 
 use Elastic\Elasticsearch\Client;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -8,23 +8,28 @@ use Illuminate\Pagination\LengthAwarePaginator;
 class Search {
     public function __construct(private Client $client) {}
 
-    public function getArchivedJobs(int $iPage = 1, int $iPerPage = 10 ) {
+    public function getArchivedJobs(int $iPage) {
+
+        $I_PER_PAGE = 20;
+        $I_MAX_BUCKETS = 20000;
+
         $aSearchQuery = [
             "index" => "archived_jobs",
             "body" => [
-                "from" => ($iPage - 1) * $iPerPage,
-                "size" => $iPerPage,
+                "from" => ($iPage - 1) * $I_PER_PAGE,
+                "size" => 0,
                 "query" => ['match_all' => new \stdClass()],
                 "aggregations" => [
-                    "company_agg" => [
+                    "companies" => [
                         "terms" => [
-                            "field" => "companyName.raw"
+                            "field" => "companyId",
+                            "size" => $I_MAX_BUCKETS
                         ],
                         "aggregations" => [
-                            "company_info" => [
+                            "hits" => [
                                 "top_hits" => [
-                                    "size" => 1,
-                                    "_source" => ["companyName", "companyPrimaryAddress", "companyPrimaryAddressZip", "companyPrimaryAddressCity", "companyUrl", "companyUnsolicitedApplications"]
+                                    "_source" => ["companyName", "companyUrl", "companyUnsolicitedApplications"],
+                                    "size" => 1
                                 ]
                             ],
                             "jobs_dates" => [
@@ -34,8 +39,15 @@ class Search {
                                     'format' => 'yyyy-MM-dd',
                                     'min_doc_count' => 1,
                                 ]
+                            ],
+                            "sorted_buckets" => [
+                                "bucket_sort" => [
+                                    "sort" => ["_count" => "desc"],
+                                    "from" => ($iPage - 1) * $I_PER_PAGE,
+                                    "size" => $I_PER_PAGE
+                                ]
                             ]
-                        ],
+                        ]
                     ],
                     "bucket_count" => [
                         'cardinality' => ['field' => 'companyName.raw'],
@@ -46,9 +58,9 @@ class Search {
 
         $aResponse = $this->client->search($aSearchQuery);
 
-        $buckets = collect($aResponse["aggregations"]["company_agg"]["buckets"]);
+        $buckets = collect($aResponse["aggregations"]["companies"]["buckets"]);
 
-        return new LengthAwarePaginator($buckets, $aResponse['aggregations']['bucket_count']['value'], $iPerPage, $iPage);
+        return new LengthAwarePaginator($buckets, $aResponse['aggregations']['bucket_count']['value'], $I_PER_PAGE, $iPage);
     }
 
 }
