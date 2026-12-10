@@ -65,6 +65,12 @@
                 @endforeach
             @endif
         </div>
+
+        @if (request("search"))
+            <div class="d-flex align-items-center justify-content-center">
+            <a href="{{ route('firms', ['q' => $query]) }}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">Vis alle jobs for "{{ $query }}"</a>
+        </div>
+        @endif
     </section>
 
     <section class="section-green py-5">
