@@ -44,13 +44,15 @@ class JobSearchController extends Controller
                             'operator' => 'and',
                         ],
                     ],
-                    'should' => [
-                         $should[0]
-                    ],
-                    'minimum_should_match' => 1,
+                    'should' => [],
                     'filter' => $filters
                 ]
             ];
+
+        if ($should) {
+            $searchQuery['bool']['should'] = $should[0];
+            $searchQuery['bool']['minimum_should_match'] = 1;
+        }
 
         $response = $client->search([
             'index' => Indexer::INDEX_NAME,
