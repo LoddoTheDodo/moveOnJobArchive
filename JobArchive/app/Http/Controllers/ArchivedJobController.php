@@ -4,19 +4,9 @@ namespace App\Http\Controllers;
 
 use App\elasticsearch\Indexer;
 use Elastic\Elasticsearch\Client;
-use Illuminate\Http\Request;
-use App\elasticsearch\Search;
 
 class ArchivedJobController extends Controller
 {
-
-    public function index(Request $request, Search $search) {
-
-        $cCollection = $search->getArchivedJobs($request->query("page") ?? 1, $request->query("perPage") ?? 10);
-
-        return view("welcome", ["results" => $cCollection]);
-    }
-
     public function show(string $job, Client $client)
     {
         $jobResponse = $client->search([
@@ -71,15 +61,13 @@ class ArchivedJobController extends Controller
             ],
         ])->asArray();
 
-        $recommended = collect($recommendationResponse['hits']['hits'] ?? [])
-            ->map(function (array $hit) {
-                $job = $hit['_source'];
-                $job['id'] = (string) $hit['_id'];
-
-                return $job;
-            });
+        $recommended = [];
+        foreach ($recommendationResponse['hits']['hits'] ?? [] as $hit) {
+            $recommendedJob = $hit['_source'];
+            $recommendedJob['id'] = (string) $hit['_id'];
+            $recommended[] = $recommendedJob;
+        }
 
         return view('jobs.show', compact('job', 'recommended'));
     }
-
 }

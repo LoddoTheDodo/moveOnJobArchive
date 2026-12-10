@@ -2,7 +2,7 @@
 
 @php
     $menu = [
-        'Find job' => '#',
+        'Find job' => route('jobs.search'),
         'Få karriereråd' => '#',
         'Udforsk arbejdspladser' => route('firms'),
         'Find graduateforløb' => '#',
