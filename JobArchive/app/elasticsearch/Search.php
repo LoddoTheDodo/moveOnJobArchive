@@ -8,7 +8,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
 class Search {
     public function __construct(private Client $client) {}
 
-    public function getArchivedJobs(int $iPage) {
+    public function getArchivedJobs(int $iPage, array $query) {
 
         $I_PER_PAGE = 20;
         $I_MAX_BUCKETS = 20000;
@@ -18,7 +18,7 @@ class Search {
             "body" => [
                 "from" => ($iPage - 1) * $I_PER_PAGE,
                 "size" => 0,
-                "query" => ['match_all' => new \stdClass()],
+                "query" => $query,
                 "aggregations" => [
                     "companies" => [
                         "terms" => [
