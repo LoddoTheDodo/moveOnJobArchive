@@ -260,7 +260,7 @@
                         </div>
 
                         <div class="d-flex justify-content-center align-items-center gap-2">
-                            <a href="{{ route('firms', ['q' => data_get($result, 'hits.hits.hits.0._source.companyName')]) }}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">Se alle jobs</a>
+                            <a href="{{ route('firms', ['q' => data_get($result, 'hits.hits.hits.0._source.companyName'), "search" => request(['education', 'jobtype', 'area', 'period', 'q'])]) }}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">Se alle jobs</a>
                             <span class="small text-muted">eller</span>
                             <a href="#" class="btn btn-jobbank-green btn-sm rounded-pill px-3">Ansøg uopfordret</a>
                         </div>

@@ -14,13 +14,25 @@ class JobSearchController extends Controller
     {
         $validated = $request->validate([
             'q' => ['nullable', 'string', 'max:200'],
+            'search' => ['nullable', 'array']
         ]);
+
         $query = trim($validated['q'] ?? '');
+        $should = array_values(array_filter([
+            $filter->text($validated['search']['q'] ?? null),
+        ]));
+        $filters = array_values(array_filter([
+            $filter->education($validated['search']['education'] ?? []),
+            $filter->period($validated['search']['period'] ?? null),
+        ]));
+
         $results = [];
 
         $searchQuery = $query === ''
             ? ['match_all' => new \stdClass()]
             : [
+                'bool' => [
+                    'must' => [
                         'multi_match' => [
                             'query' => $query,
                             'fields' => [
@@ -31,7 +43,14 @@ class JobSearchController extends Controller
                             ],
                             'operator' => 'and',
                         ],
-                    ];
+                    ],
+                    'should' => [
+                         $should[0]
+                    ],
+                    'minimum_should_match' => 1,
+                    'filter' => $filters
+                ]
+            ];
 
         $response = $client->search([
             'index' => Indexer::INDEX_NAME,
@@ -48,7 +67,7 @@ class JobSearchController extends Controller
             $results[] = $job;
         }
 
-        $companies = $companySearch->getArchivedJobs(1, $filter->build($request->only(['q', 'education', 'period'])));
+        $companies = $companySearch->getArchivedJobs(1, $filter->build([]));
 
         return view('firms', compact('query', 'results', 'companies'));
     }

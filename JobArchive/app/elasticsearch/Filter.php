@@ -42,7 +42,7 @@ class Filter
     }
 
     // Søgeord "citat" giver frase søgning
-    private function text(mixed $text): ?array
+    public function text(mixed $text): ?array
     {
         $text = is_string($text) ? trim($text) : '';
 
@@ -58,7 +58,7 @@ class Filter
     }
 
     // Uddannelse job med valgte kategori(er)
-    private function education(mixed $labels): ?array
+    public function education(mixed $labels): ?array
     {
         $labels = array_values(array_filter(
             (array) $labels,
@@ -76,7 +76,7 @@ class Filter
     }
 
     // Periode kun jobs indenfor valgt tid
-    private function period(mixed $period): ?array
+    public function period(mixed $period): ?array
     {
         if (!is_string($period) || !isset(self::PERIODS[$period])) {
             return null;
