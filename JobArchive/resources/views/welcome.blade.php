@@ -89,14 +89,14 @@
             'name' => 'period',
             'type' => 'radio',
             'options' => [
-                'Seneste år',
-                'Seneste 2 år',
-                'Seneste 3 år',
-                'Seneste 5 år',
+                '' => 'Alle perioder',
+                '1' => 'Seneste år',
+                '2' => 'Seneste 2 år',
+                '3' => 'Seneste 3 år',
+                '5' => 'Seneste 5 år',
             ],
         ],
     ];
-
 @endphp
 
 <x-site title="Jobarkiv">
@@ -112,7 +112,7 @@
 
             <h2 class="h4 text-center fw-normal mb-3">Søgning og filtering</h2>
 
-            <form method="GET" action="{{ route('firms') }}">
+            <form method="GET" action="{{ route('home') }}">
                 <div class="row g-3 mb-4">
                     @foreach ($filters as $filter)
                         <div class="col-6 col-md-3">
@@ -121,19 +121,22 @@
                                     {{ $filter['label'] }}
                                 </button>
                                 <ul class="dropdown-menu w-100 p-2" style="max-height: 320px; overflow-y: auto;">
-                                    @foreach ($filter['options'] as $option)
+                                    @foreach ($filter['options'] as $key => $label)
+                                        @php
+                                            $value = array_is_list($filter['options']) ? $label : $key
+                                        @endphp
                                         <li>
                                             <div class="form-check">
                                                 <input
                                                     class="form-check-input"
                                                     type="{{ $filter['type'] }}"
                                                     name="{{ $filter['name'] }}{{ $filter['type'] === 'checkbox' ? '[]' : '' }}"
-                                                    value="{{ $option }}"
+                                                    value="{{ $value }}"
                                                     id="{{ $filter['name'] }}-{{ $loop->index }}"
-                                                    @checked(in_array($option, (array) request($filter['name'], [])))
+                                                    @checked(in_array((string) $value, (array) request($filter['name'], [])))
                                                 >
                                                 <label class="form-check-label small" for="{{ $filter['name'] }}-{{ $loop->index }}">
-                                                    {{ $option }}
+                                                    {{ $label }}
                                                 </label>
                                             </div>
                                         </li>
@@ -149,17 +152,9 @@
                         Søg efter jobtitel, virksomhed eller ord fra jobannoncen.
                     </div>
                     <div class="col-md-8">
-                        <div class="d-flex gap-2">
-                            <input
-                                type="text"
-                                name="q"
-                                class="form-control"
-                                placeholder="Søgeord til at indsnævre resultatet"
-                                aria-label="Søgeord"
-                            >
-                            <button type="submit" class="btn btn-dark px-3" aria-label="Søg">
-                                Søg
-                            </button>
+                        <div class="d-flex gap-3">
+                            <input type="text" name="q" value="{{ request('q') }}" class="form-control rounded-pill border-success-subtle" placeholder="Søgeord til at indsnævre resultatet" aria-label="Søgeord">
+                            <button type="submit" class="btn btn-jobbank-green rounded-pill px-4 flex-shrink-0">Søg</button>
                         </div>
                     </div>
                 </div>
@@ -169,12 +164,10 @@
 
     <main class="container py-5" style="max-width: 780px;">
         <div class="d-flex flex-column gap-4">
-
-            @foreach ($results as $result)
-
+            @forelse ($results as $result)
                 @php
-                    // company data
-                    $companyInfo = $result["hits"]["hits"]["hits"][0]["_source"];
+                    // // company data
+                    // $companyInfo = $result["hits"]["hits"]["hits"][0]["_source"];
 
                     // graph data
                     $selectedPeriod = request("period");
@@ -241,15 +234,17 @@
                     <div class="card-body p-4">
                         <div class="row align-items-center mb-4">
                             <div class="col-sm-5">
-                                <span class="fw-bold fs-4">{{$companyInfo["companyName"]}}</span>
+                                <div class="bg-black" style="width: 120px; height: 40px;"></div>
+                            </div>
+                            <div class="col-sm-7 text-sm-end">
+                                <h3 class="h5 fw-bold mb-0">{{ data_get($result, 'hits.hits.hits.0._source.companyName', 'Ukendt firma') }}</h3>
                             </div>
                         </div>
 
                         <div class="row g-3 mb-4">
                             <div class="col-sm-5">
                                 <div class="jobs-stat-box h-100 d-flex flex-column justify-content-center">
-                                    <div>2 aktive jobs</div>
-                                    <div>{{ $result["doc_count"] }} inaktive jobs</div>
+                                    <div>{{ $result['doc_count'] }} inaktive jobs</div>
                                 </div>
                             </div>
                             <div class="col-sm-7">
@@ -265,18 +260,21 @@
                         </div>
 
                         <div class="d-flex justify-content-center align-items-center gap-2">
-                            <a href="{{ route('firms', ['q' => $companyInfo['companyName']]) }}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">Se alle jobs</a>
-
-                            @if ((int) ($companyInfo["companyUnsolicitedApplications"] ?? 0) === 1)
-                                <span class="small text-muted">eller</span>
-                                <a href="{{$companyInfo["companyUrl"]}}" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-sm rounded-pill px-3">Ansøg uopfordret</a>
-                            @endif
+                            <a href="{{ route('firms', ['q' => data_get($result, 'hits.hits.hits.0._source.companyName'), "search" => request(['education', 'jobtype', 'area', 'period', 'q'])]) }}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">Se alle jobs</a>
+                            <span class="small text-muted">eller</span>
+                            <a href="#" class="btn btn-jobbank-green btn-sm rounded-pill px-3">Ansøg uopfordret</a>
                         </div>
                     </div>
                 </div>
-            @endforeach
+            @empty
+                <p class="text-center text-muted">Ingen firmaer matcher din søgning.</p>
+            @endforelse
 
-            <x-pagination :results="$results" routeName="home" />
+            @if ($results->hasPages())
+                <div class="d-flex justify-content-center">
+                    {{ $results->links('pagination::bootstrap-5') }}
+                </div>
+            @endif
         </div>
     </main>
 
