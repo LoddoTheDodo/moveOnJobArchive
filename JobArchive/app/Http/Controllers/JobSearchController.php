@@ -7,6 +7,7 @@ use App\elasticsearch\Indexer;
 use App\elasticsearch\Search;
 use Elastic\Elasticsearch\Client;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class JobSearchController extends Controller
 {
@@ -14,10 +15,13 @@ class JobSearchController extends Controller
     {
         $validated = $request->validate([
             'q' => ['nullable', 'string', 'max:200'],
-            'search' => ['nullable', 'array']
+            'search' => ['nullable', 'array'],
+            'page' => ['nullable', 'integer', 'min:1'],
         ]);
 
         $query = trim($validated['q'] ?? '');
+        $perPage = 20;
+        $page = (int) ($validated['page'] ?? 1);
         $should = array_values(array_filter([
             $filter->text($validated['search']['q'] ?? null),
         ]));
@@ -26,10 +30,8 @@ class JobSearchController extends Controller
             $filter->period($validated['search']['period'] ?? null),
         ]));
 
-        $results = [];
-
         $searchQuery = $query === ''
-            ? ['match_all' => new \stdClass()]
+            ? ['match_all' => new \stdClass]
             : [
                 'bool' => [
                     'must' => [
@@ -45,8 +47,8 @@ class JobSearchController extends Controller
                         ],
                     ],
                     'should' => [],
-                    'filter' => $filters
-                ]
+                    'filter' => $filters,
+                ],
             ];
 
         if ($should) {
@@ -57,17 +59,28 @@ class JobSearchController extends Controller
         $response = $client->search([
             'index' => Indexer::INDEX_NAME,
             'body' => [
-                'size' => 20,
+                'from' => ($page - 1) * $perPage,
+                'size' => $perPage,
+                'track_total_hits' => true,
                 'query' => $searchQuery,
                 'sort' => $query === '' ? [['found' => ['order' => 'desc']]] : [],
             ],
         ])->asArray();
 
+        $jobs = [];
         foreach ($response['hits']['hits'] ?? [] as $hit) {
             $job = $hit['_source'];
             $job['id'] = (string) $hit['_id'];
-            $results[] = $job;
+            $jobs[] = $job;
         }
+
+        $results = (new LengthAwarePaginator(
+            $jobs,
+            $response['hits']['total']['value'],
+            $perPage,
+            $page,
+            ['path' => $request->url()]
+        ))->withQueryString();
 
         $companies = $companySearch->getArchivedJobs(1, $filter->build([]));
 

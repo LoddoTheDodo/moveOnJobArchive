@@ -29,11 +29,11 @@
                     {{ $query === '' ? 'Seneste jobopslag' : 'Søgeresultater' }}
                 </h2>
                 @if ($query !== '')
-                    <span class="text-muted">{{ count($results) }} jobs for "{{ $query }}"</span>
+                    <span class="text-muted">{{ $results->total() }} jobs for "{{ $query }}"</span>
                 @endif
             </div>
 
-            @if (empty($results))
+            @if ($results->isEmpty())
                 <p class="card border-0 rounded-4 p-4 mb-0">
                     Ingen jobs matcher søgningen. Prøv et andet søgeord.
                 </p>
@@ -63,6 +63,12 @@
                         </div>
                     </article>
                 @endforeach
+
+                @if ($results->hasPages())
+                    <div class="d-flex justify-content-center">
+                        {{ $results->links('pagination::bootstrap-5') }}
+                    </div>
+                @endif
             @endif
         </div>
 
