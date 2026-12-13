@@ -180,15 +180,15 @@
                     $selectedPeriod = request("period");
 
                     $aPeriods = [
-                        "Seneste år" => ["modify" => "-1 year", "max_value" => 366],
-                        "Seneste 2 år" => ["modify" => "-2 years", "max_value" => 731],
-                        "Seneste 3 år" => ["modify" => "-3 years", "max_value" => 1096],
-                        "Seneste 4 år" => ["modify" => "-4 years", "max_value" => 1461],
-                        "Seneste 5 år" => ["modify" => "-5 years", "max_value" => 1827]
+                        "Seneste år" => "-1 year",
+                        "Seneste 2 år" => "-2 years",
+                        "Seneste 3 år" => "-3 years",
+                        "Seneste 4 år" => "-4 years",
+                        "Seneste 5 år" => "-5 years"
                     ];
 
                     $dStartDate = new DateTime();
-                    $dStartDate->modify($aPeriods[$selectedPeriod]["modify"] ?? $aPeriods["Seneste 5 år"]["modify"]);
+                    $dStartDate->modify($aPeriods[$selectedPeriod] ?? $aPeriods["Seneste 5 år"]);
 
                     $dEndDate = new DateTime();
 
@@ -205,11 +205,9 @@
                         $sJobDate = array_search($sDate, $aJobDates);
 
                         if ($sJobDate) {
-                            $oPoint = new Point(x: $iIndex, y: $result["jobs_dates"]["buckets"][$sJobDate]['doc_count']);
-                        } else {
-                            $oPoint = new Point(x: $iIndex, y: 0);
+                            $oPoint = new Point(x: (int) $sJobDate, y: $result["jobs_dates"]["buckets"][$sJobDate]['doc_count']);
+                            array_push($aLines, $oPoint);
                         }
-                        array_push($aLines, $oPoint);
                     }
 
                     $oChart = new Chart(
@@ -221,7 +219,7 @@
                         rightMargin: 0,
                         grid: new Grid(thickness: 0),
                         background: "none",
-                        xAxis: new XAxis(formatter: Formatter::hidden(), color: "#F8F9FA", maxValue: $aPeriods[$selectedPeriod]["max_value"] ?? $aPeriods["Seneste 5 år"]["max_value"]),
+                        xAxis: new XAxis(color: "#F8F9FA", maxValue: count($aLines)),
                         yAxis: new YAxis(formatter: Formatter::hidden()),
                         series: [
                             new Lines(
