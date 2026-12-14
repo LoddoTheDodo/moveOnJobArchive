@@ -209,19 +209,17 @@
 
                     $oChart = new Chart(
                         width: 400,
-                        height: 64,
+                        height: 80,
                         topMargin: 0,
                         bottomMargin: 0,
                         leftMargin: 0,
                         rightMargin: 0,
-                        viewBox: "-10 0 500 90",
-                        grid: new Grid(thickness: 0),
+                        viewBox: "-10 -5 500 115",
                         background: "none",
                         xAxis: new XAxis(color: "#F8F9FA", maxValue: count($aLines), annotations: [
-                            new XAxisLineAnnotation(x: 1, color: "transparent", label: $aDates[0], labelColor: "black", labelOffsetX: -40, textTopMargin: 30),
-                            new XAxisLineAnnotation(x: count($aLines), color: "transparent", label: $aDates[count($aLines) - 1], labelColor: "black", labelOffsetX: -40, textTopMargin: 30)
+                            new XAxisLineAnnotation(x: 1, color: "transparent", label: $aDates[0], labelColor: "#749222", labelOffsetX: -40, textTopMargin: 45),
+                            new XAxisLineAnnotation(x: count($aLines), color: "transparent", label: $aDates[count($aLines) - 1], labelColor: "#749222", labelOffsetX: -40, textTopMargin: 45)
                         ]),
-                        yAxis: new YAxis(formatter: Formatter::hidden()),
                         series: [
                             new Lines(
                                 lines: [
