@@ -259,7 +259,7 @@
                                             if (count($aDates) > 1) {
                                                 echo $oChart->render();
                                             } else {
-                                                echo "Kun 1 job den {$aDates[0]}";
+                                                echo "1 job den {$aDates[0]}";
                                             }
                                         @endphp
                                     </div>
