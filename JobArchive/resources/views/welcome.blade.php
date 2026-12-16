@@ -167,9 +167,6 @@
         <div class="d-flex flex-column gap-4">
             @forelse ($results as $result)
                 @php
-                    // // company data
-                    // $companyInfo = $result["hits"]["hits"]["hits"][0]["_source"];
-
                     // graph data
                     $selectedPeriod = request("period");
 
