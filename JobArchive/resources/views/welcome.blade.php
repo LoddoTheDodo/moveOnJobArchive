@@ -6,6 +6,7 @@
 @use('Maantje\Charts\YAxis')
 @use('Maantje\Charts\Formatter')
 @use('Maantje\Charts\Grid')
+@use('Maantje\Charts\Annotations\XAxis\XAxisLineAnnotation')
 
 @php
     $filters = [
@@ -166,56 +167,51 @@
         <div class="d-flex flex-column gap-4">
             @forelse ($results as $result)
                 @php
-                    // // company data
-                    // $companyInfo = $result["hits"]["hits"]["hits"][0]["_source"];
-
                     // graph data
                     $selectedPeriod = request("period");
 
                     $aPeriods = [
-                        "Seneste år" => ["modify" => "-1 year", "max_value" => 366],
-                        "Seneste 2 år" => ["modify" => "-2 years", "max_value" => 731],
-                        "Seneste 3 år" => ["modify" => "-3 years", "max_value" => 1096],
-                        "Seneste 4 år" => ["modify" => "-4 years", "max_value" => 1461],
-                        "Seneste 5 år" => ["modify" => "-5 years", "max_value" => 1827]
+                        "Seneste år" => "-1 year",
+                        "Seneste 2 år" => "-2 years",
+                        "Seneste 3 år" => "-3 years",
+                        "Seneste 4 år" => "-4 years",
+                        "Seneste 5 år" => "-5 years"
                     ];
 
                     $dStartDate = new DateTime();
-                    $dStartDate->modify($aPeriods[$selectedPeriod]["modify"] ?? $aPeriods["Seneste 5 år"]["modify"]);
+                    $dStartDate->modify($aPeriods[$selectedPeriod] ?? $aPeriods["Seneste 5 år"]);
 
-                    $dEndDate = new DateTime();
-
-                    $iInterval = new DateInterval('P1D');
-
-                    $pPeriod = new DatePeriod($dStartDate, $iInterval, $dEndDate);
-
-                    $aJobDates = array_map(fn ($aJob) => $aJob["key_as_string"], $result["jobs_dates"]["buckets"]);
+                    $sStart = $dStartDate->format("Y-m-d");
+                    $sEnd = date("Y-m-d");
 
                     $aLines = [];
+                    $aDates = [];
 
-                    foreach($pPeriod as $iIndex => $dDate) {
-                        $sDate = $dDate->format('Y-m-d');
-                        $sJobDate = array_search($sDate, $aJobDates);
+                    foreach($result["jobs_dates"]["buckets"] as $aJob) {
+                        $sDate = $aJob["key_as_string"];
 
-                        if ($sJobDate) {
-                            $oPoint = new Point(x: $iIndex, y: $result["jobs_dates"]["buckets"][$sJobDate]['doc_count']);
-                        } else {
-                            $oPoint = new Point(x: $iIndex, y: 0);
+                        if ($sDate >= $sStart && $sDate <= $sEnd) {
+                            $oPoint = new Point(x: count($aLines), y: $aJob['doc_count']);
+                            array_push($aLines, $oPoint);
+                            array_push($aDates, $sDate);
                         }
-                        array_push($aLines, $oPoint);
                     }
 
                     $oChart = new Chart(
-                        width: 370,
-                        height: 64,
+                        width: 400,
+                        height: 80,
                         topMargin: 0,
                         bottomMargin: 0,
                         leftMargin: 0,
                         rightMargin: 0,
-                        grid: new Grid(thickness: 0),
+                        viewBox: "-10 -5 500 115",
                         background: "none",
-                        xAxis: new XAxis(formatter: Formatter::hidden(), color: "#F8F9FA", maxValue: $aPeriods[$selectedPeriod]["max_value"] ?? $aPeriods["Seneste 5 år"]["max_value"]),
-                        yAxis: new YAxis(formatter: Formatter::hidden()),
+                        grid: new Grid(lines: 4),
+                        xAxis: new XAxis(color: "#F8F9FA", maxValue: count($aLines), annotations: [
+                            new XAxisLineAnnotation(x: 1, color: "transparent", label: $aDates[0], labelColor: "#6C757D", labelOffsetX: -40, textTopMargin: 45),
+                            new XAxisLineAnnotation(x: count($aLines), color: "transparent", label: $aDates[count($aLines) - 1], labelColor: "#6C757D", labelOffsetX: -40, textTopMargin: 45)
+                        ]),
+                        yAxis: new YAxis(fontSize: 13, color: "#6C757D"),
                         series: [
                             new Lines(
                                 lines: [
@@ -252,7 +248,11 @@
                                     <div class="small text-uppercase text-muted fw-semibold mb-2">Trend i jobhistorik</div>
                                     <div class="chart-container rounded w-100">
                                         @php
-                                            echo $oChart->render();
+                                            if (count($aDates) > 1) {
+                                                echo $oChart->render();
+                                            } else {
+                                                echo "1 job den {$aDates[0]}";
+                                            }
                                         @endphp
                                     </div>
                                 </div>
