@@ -26,7 +26,8 @@ class Filter
 
         // Krav uddannelse, periode sorter
         $filter = array_values(array_filter([
-            $this->education($input['education'] ?? []),
+            $this->categories($input['education'] ?? []),
+            $this->categories($input['jobtype'] ?? []),
             $this->period($input['period'] ?? null),
         ]));
 
@@ -58,7 +59,7 @@ class Filter
     }
 
     // Uddannelse job med valgte kategori(er)
-    public function education(mixed $labels): ?array
+    public function categories(mixed $labels): ?array
     {
         $labels = array_values(array_filter(
             (array) $labels,

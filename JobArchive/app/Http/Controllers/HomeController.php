@@ -14,7 +14,7 @@ class HomeController extends Controller
             'page' => ['sometimes', 'integer', 'min:1'],
         ]);
 
-        $results = $search->getArchivedJobs((int) ($validated['page'] ?? 1), $filter->build($request->only(['q', 'education', 'period'])));
+        $results = $search->getArchivedJobs((int) ($validated['page'] ?? 1), $filter->build($request->only(['q', 'education', 'jobtype', 'period'])));
 
         return view('welcome', compact('results'));
     }
