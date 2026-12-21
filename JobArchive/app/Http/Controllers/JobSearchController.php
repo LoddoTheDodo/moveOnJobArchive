@@ -26,7 +26,9 @@ class JobSearchController extends Controller
             $filter->text($validated['search']['q'] ?? null),
         ]));
         $filters = array_values(array_filter([
-            $filter->education($validated['search']['education'] ?? []),
+            $filter->categories($validated['search']['education'] ?? []),
+            $filter->categories($validated['search']['jobtype'] ?? []),
+            $filter->area($validated['search']['area'] ?? []),
             $filter->period($validated['search']['period'] ?? null),
         ]));
 
