@@ -15,7 +15,7 @@ class FilterController extends Controller
         $page = max(1, $request->integer('page', 1));
 
         // Formularens valg lavet tik Elasticsearch query
-        $query = $filter->build($request->only(['q', 'education', 'period']));
+        $query = $filter->build($request->only(['q', 'education', 'jobtype', 'area', 'period']));
 
         // Firmalisten hentes gennem Search
         $companies = $search->getArchivedJobs($page, $query);
@@ -23,11 +23,6 @@ class FilterController extends Controller
         // Sidelinks bevarer filtrene i URL
         $companies->setPath($request->url())->withQueryString();
 
-        return view('welcome', ['companies' => $companies]);
+        return view('welcome', ['results' => $companies]);
     }
 }
-
-// Martas feedback-
-// Elastic search skal gå gennem search client --> get archive jobs
-// class filter, maybe inject client?
-// Metoder til at build quary

@@ -90,11 +90,11 @@
             'name' => 'period',
             'type' => 'radio',
             'options' => [
-                '' => 'Alle perioder',
                 '1' => 'Seneste år',
                 '2' => 'Seneste 2 år',
                 '3' => 'Seneste 3 år',
                 '5' => 'Seneste 5 år',
+                'all' => 'Hele arkivet',
             ],
         ],
     ];
