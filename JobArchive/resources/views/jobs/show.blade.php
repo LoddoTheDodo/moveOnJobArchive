@@ -44,6 +44,7 @@
             $companyInitials .= mb_substr($companyWords[1], 0, 1);
         }
         $description = trim(strip_tags($job['extractedContent'] ?? ''));
+        $companyUrl = trim((string) ($job['companyUrl'] ?? ''));
     @endphp
 
     <section class="job-company-header">
@@ -97,9 +98,19 @@
                                 {{ $job['companyPrimaryAddressCity'] ?? '' }}
                             </span>
                             <span>{{ $companyName }}</span>
-                            <a class="btn btn-jobbank-green btn-sm rounded-pill px-3" href="#job-description">
-                                Vis jobbet
-                            </a>
+                            @if ($companyUrl !== '')
+                                <a class="btn btn-jobbank-green btn-sm rounded-pill px-3"
+                                   href="{{ $companyUrl }}"
+                                   target="_blank"
+                                   rel="noopener noreferrer">
+                                    Ansøg uopfordret
+                                </a>
+                            @else
+                                <span class="btn btn-secondary btn-sm rounded-pill px-3 disabled"
+                                      aria-disabled="true">
+                                    Ansøg uopfordret
+                                </span>
+                            @endif
                         </div>
                     </div>
                 </article>
