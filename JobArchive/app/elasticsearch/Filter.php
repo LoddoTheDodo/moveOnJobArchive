@@ -1,13 +1,10 @@
 <?php
-
 namespace App\elasticsearch;
-
 // Bygger  forespørgslen. Går gennem search.php
 class Filter
 {
     // Felter, søgeordet leder
     private const TEXT_FIELDS = ['title^2', 'extractedContent', 'jobData.resume'];
-
     // Valg i periode
     private const PERIODS = [
         '1' => 'now-1y/d',
@@ -15,7 +12,9 @@ class Filter
         '3' => 'now-3y/d',
         '5' => 'now-5y/d',
     ];
-
+    // Periode når intet er valgt, og nøglen for hele arkivet
+    private const DEFAULT_PERIOD = '1';
+    private const ALL_PERIODS = 'all';
     private const AREAS = [
         'Storkøbenhavn' => ['minLat' => 55.55, 'maxLat' => 55.85, 'minLon' => 12.15, 'maxLon' => 12.80],
         'Nordsjælland' => ['minLat' => 55.75, 'maxLat' => 56.13, 'minLon' => 11.85, 'maxLon' => 12.62],
@@ -104,7 +103,7 @@ class Filter
 
         $areas = array_values(array_filter(
             (array) $areas,
-            fn ($area) => is_string($area) && $area !== ''
+            fn ($area) => is_string($area) && isset(self::AREAS[$area])
         ));
 
         if (!$areas) {
@@ -137,8 +136,14 @@ class Filter
     // Periode kun jobs indenfor valgt tid
     public function period(mixed $period): ?array
     {
-        if (!is_string($period) || !isset(self::PERIODS[$period])) {
+        // Hele arkivet ingen tidsgrænse
+        if ($period === self::ALL_PERIODS) {
             return null;
+        }
+
+        // Intet eller ugyldigt valg: seneste år
+        if (!is_string($period) || !isset(self::PERIODS[$period])) {
+            $period = self::DEFAULT_PERIOD;
         }
 
         return ['range' => ['found' => ['gte' => self::PERIODS[$period]]]];

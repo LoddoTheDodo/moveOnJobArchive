@@ -89,15 +89,64 @@
             'label' => 'Søgeperiode',
             'name' => 'period',
             'type' => 'radio',
+            'default' => '1',
             'options' => [
-                '' => 'Alle perioder',
                 '1' => 'Seneste år',
                 '2' => 'Seneste 2 år',
                 '3' => 'Seneste 3 år',
                 '5' => 'Seneste 5 år',
+                'all' => 'Hele arkivet',
             ],
         ],
     ];
+
+    $groupNames = ['education' => 'Uddannelse', 'jobtype' => 'Jobtype', 'area' => 'Område', 'period' => 'Periode'];
+
+    $query = request()->query();
+    unset($query['page']);
+
+    $without = function (array $params, string $name, ?string $value = null) {
+        if ($value === null) {
+            unset($params[$name]);
+        } elseif (isset($params[$name]) && is_array($params[$name])) {
+            $params[$name] = array_values(array_diff($params[$name], [$value]));
+
+            if (!$params[$name]) {
+                unset($params[$name]);
+            }
+        }
+
+        return route('home', $params);
+    };
+
+    $chips = [];
+
+    $searchText = request('q');
+
+    if (is_string($searchText) && trim($searchText) !== '') {
+        $chips[] = ['group' => 'Søgeord', 'label' => trim($searchText), 'url' => $without($query, 'q')];
+    }
+
+    foreach ($filters as $filter) {
+        if ($filter['type'] === 'checkbox') {
+            $chosenValues = array_filter((array) request($filter['name'], []), 'is_string');
+
+            foreach (array_intersect($chosenValues, $filter['options']) as $value) {
+                $chips[] = ['group' => $groupNames[$filter['name']], 'label' => $value, 'url' => $without($query, $filter['name'], $value)];
+            }
+        } else {
+            $chosen = request($filter['name']);
+            $chosen = is_string($chosen) && isset($filter['options'][$chosen]) ? $chosen : $filter['default'];
+
+            $chips[] = [
+                'group' => $groupNames[$filter['name']],
+                'label' => $filter['options'][$chosen],
+                'url' => (string) $chosen === (string) $filter['default'] ? null : $without($query, $filter['name']),
+            ];
+        }
+    }
+
+    $removable = collect($chips)->whereNotNull('url');
 @endphp
 
 <x-site title="Jobarkiv">
@@ -106,20 +155,39 @@
             <div class="text-center mb-4">
                 <h1 class="fw-bold text-uppercase mb-3">Jobarkiv</h1>
                 <p class="text-muted mb-0">
-                    Find inaktive jobs og find ud af, hvis virksomheder accepterer uopfordret ansøgning.
-                    Gem firma, søg relevante stillinger op til 5 år tilbage og se trend i jobhistorik.
+                    Søg relevante stillinger i vores arkiv og se trend i virksomheders jobhistorik.
                 </p>
             </div>
 
             <h2 class="h4 text-center fw-normal mb-3">Søgning og filtering</h2>
 
-            <form method="GET" action="{{ route('home') }}">
+            <form id="filter-form" method="GET" action="{{ route('home') }}#resultater">
                 <div class="row g-3 mb-4">
                     @foreach ($filters as $filter)
+                        @php
+                            $selected = array_map('strval', array_filter((array) request($filter['name'], []), 'is_scalar'));
+                            $buttonLabel = $filter['label'];
+
+                            if ($filter['type'] === 'checkbox') {
+                                $selected = array_values(array_intersect($selected, $filter['options']));
+                                $isActive = count($selected) > 0;
+                            } else {
+                                $chosen = request($filter['name']);
+                                $chosen = is_string($chosen) && isset($filter['options'][$chosen]) ? $chosen : ($filter['default'] ?? '');
+                                $selected = [(string) $chosen];
+                                $buttonLabel = $filter['options'][$chosen] ?? $filter['label'];
+                                $isActive = (string) $chosen !== (string) ($filter['default'] ?? '');
+                            }
+
+                            $buttonTitle = $buttonLabel === $filter['label'] ? $filter['label'] : $filter['label'] . ': ' . $buttonLabel;
+                        @endphp
                         <div class="col-6 col-md-3">
-                            <div class="dropdown">
-                                <button type="button" class="btn btn-jobbank-green rounded-pill w-100 dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
-                                    {{ $filter['label'] }}
+                            <div class="dropdown" data-default="{{ $filter['default'] ?? '' }}">
+                                <button type="button" class="filter-btn btn btn-jobbank-green rounded-pill w-100 dropdown-toggle d-flex align-items-center justify-content-center gap-2 {{ $isActive ? 'is-active' : '' }}" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" title="{{ $buttonTitle }}">
+                                    <span class="text-truncate" style="min-width: 0;" data-button-label>{{ $buttonLabel }}</span>
+                                    @if ($filter['type'] === 'checkbox')
+                                        <span class="badge rounded-pill bg-dark flex-shrink-0 {{ count($selected) ? '' : 'd-none' }}" data-filter-count="{{ $filter['name'] }}">{{ count($selected) }}</span>
+                                    @endif
                                 </button>
                                 <ul class="dropdown-menu w-100 p-2" style="max-height: 320px; overflow-y: auto;">
                                     @foreach ($filter['options'] as $key => $label)
@@ -134,7 +202,7 @@
                                                     name="{{ $filter['name'] }}{{ $filter['type'] === 'checkbox' ? '[]' : '' }}"
                                                     value="{{ $value }}"
                                                     id="{{ $filter['name'] }}-{{ $loop->index }}"
-                                                    @checked(in_array((string) $value, (array) request($filter['name'], [])))
+                                                    @checked(in_array((string) $value, $selected))
                                                 >
                                                 <label class="form-check-label small" for="{{ $filter['name'] }}-{{ $loop->index }}">
                                                     {{ $label }}
@@ -155,33 +223,66 @@
                     <div class="col-md-8">
                         <div class="d-flex gap-3">
                             <input type="text" name="q" value="{{ request('q') }}" class="form-control rounded-pill border-success-subtle" placeholder="Søgeord til at indsnævre resultatet" aria-label="Søgeord">
-                            <button type="submit" class="btn btn-jobbank-green rounded-pill px-4 flex-shrink-0">Søg</button>
+                            <button type="submit" id="filter-submit" class="btn btn-jobbank-green rounded-pill px-4 flex-shrink-0" style="min-width: 7rem;">Søg</button>
                         </div>
                     </div>
+                </div>
+                <div id="filter-hint" class="small text-warning-emphasis text-center mt-2 invisible" role="status">
+                    Du har ændret filtre. Tryk Søg for at opdatere resultaterne.
                 </div>
             </form>
         </div>
     </section>
 
-    <main class="container py-5" style="max-width: 780px;">
+    <main id="resultater" class="container py-5" style="max-width: 780px; scroll-margin-top: 1rem;" aria-live="polite">
+        <div class="results-bar {{ request()->query() ? 'results-flash' : '' }} rounded-3 border p-3 mb-4" style="background-color: #fff;">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div>
+                    @if ($results->count())
+                        <strong>{{ number_format($results->total(), 0, ',', '.') }}</strong> firmaer
+                        <span class="text-muted small">· viser {{ $results->firstItem() }}–{{ $results->lastItem() }}</span>
+                    @else
+                        <strong>Ingen firmaer</strong>
+                    @endif
+                </div>
+                @if ($removable->isNotEmpty())
+                    <a href="{{ route('home') }}#resultater" class="small">Ryd alle filtre</a>
+                @endif
+            </div>
+            <div class="d-flex flex-wrap gap-2 mt-2">
+                @foreach ($chips as $chip)
+                    <span class="badge rounded-pill text-bg-light border d-inline-flex align-items-center gap-1 fw-normal">
+                        <span class="text-muted">{{ $chip['group'] }}:</span> {{ $chip['label'] }}
+                        @if ($chip['url'])
+                            <a href="{{ $chip['url'] }}#resultater" class="text-decoration-none text-dark ms-1" aria-label="Fjern {{ $chip['label'] }}">&times;</a>
+                        @endif
+                    </span>
+                @endforeach
+            </div>
+        </div>
+
         <div class="d-flex flex-column gap-4">
             @forelse ($results as $result)
                 @php
                     // graph data
                     $selectedPeriod = request("period");
+                    $selectedPeriod = is_string($selectedPeriod) ? $selectedPeriod : "";
 
                     $aPeriods = [
-                        "Seneste år" => "-1 year",
-                        "Seneste 2 år" => "-2 years",
-                        "Seneste 3 år" => "-3 years",
-                        "Seneste 4 år" => "-4 years",
-                        "Seneste 5 år" => "-5 years"
+                        "1" => "-1 year",
+                        "2" => "-2 years",
+                        "3" => "-3 years",
+                        "5" => "-5 years"
                     ];
 
-                    $dStartDate = new DateTime();
-                    $dStartDate->modify($aPeriods[$selectedPeriod] ?? $aPeriods["Seneste 5 år"]);
+                    if ($selectedPeriod === "all") {
+                        $sStart = "0000-00-00";
+                    } else {
+                        $dStartDate = new DateTime();
+                        $dStartDate->modify($aPeriods[$selectedPeriod] ?? $aPeriods["1"]);
+                        $sStart = $dStartDate->format("Y-m-d");
+                    }
 
-                    $sStart = $dStartDate->format("Y-m-d");
                     $sEnd = date("Y-m-d");
 
                     $aLines = [];
@@ -208,8 +309,8 @@
                         background: "none",
                         grid: new Grid(lines: 4),
                         xAxis: new XAxis(color: "#F8F9FA", maxValue: count($aLines), annotations: [
-                            new XAxisLineAnnotation(x: 1, color: "transparent", label: $aDates[0], labelColor: "#6C757D", labelOffsetX: -40, textTopMargin: 45),
-                            new XAxisLineAnnotation(x: count($aLines), color: "transparent", label: $aDates[count($aLines) - 1], labelColor: "#6C757D", labelOffsetX: -40, textTopMargin: 45)
+                            new XAxisLineAnnotation(x: 1, color: "transparent", label: $aDates[0] ?? "", labelColor: "#6C757D", labelOffsetX: -40, textTopMargin: 45),
+                            new XAxisLineAnnotation(x: count($aLines), color: "transparent", label: $aDates[count($aLines) - 1] ?? "", labelColor: "#6C757D", labelOffsetX: -40, textTopMargin: 45)
                         ]),
                         yAxis: new YAxis(fontSize: 13, color: "#6C757D"),
                         series: [
@@ -250,8 +351,10 @@
                                         @php
                                             if (count($aDates) > 1) {
                                                 echo $oChart->render();
-                                            } else {
+                                            } elseif (count($aDates) === 1) {
                                                 echo "1 job den {$aDates[0]}";
+                                            } else {
+                                                echo "Ingen jobs i perioden";
                                             }
                                         @endphp
                                     </div>
@@ -272,10 +375,78 @@
 
             @if ($results->hasPages())
                 <div class="d-flex justify-content-center">
-                    {{ $results->links('pagination::bootstrap-5') }}
+                    {{ $results->fragment('resultater')->links('pagination::bootstrap-5') }}
                 </div>
             @endif
         </div>
     </main>
+
+<style>
+        .filter-btn.is-active { box-shadow: 0 0 0 3px rgba(31, 41, 51, .45); }
+        #resultater { transition: opacity .15s; }
+        #resultater.is-loading { opacity: .45; pointer-events: none; }
+        @keyframes results-flash { from { background-color: #fff3cd; } to { background-color: #fff; } }
+        .results-flash { animation: results-flash 1.8s ease-out; }
+        @media (prefers-reduced-motion: reduce) { .results-flash { animation: none; } }
+    </style>
+
+    <script>
+        (function () {
+            var form = document.getElementById('filter-form');
+            var results = document.getElementById('resultater');
+            var submit = document.getElementById('filter-submit');
+            var hint = document.getElementById('filter-hint');
+
+            if (!form || !submit) {
+                return;
+            }
+
+            var submitText = submit.textContent;
+            var applied = new URLSearchParams(new FormData(form)).toString();
+
+            function refresh() {
+                form.querySelectorAll('[data-filter-count]').forEach(function (badge) {
+                    var count = form.querySelectorAll('input[name="' + badge.dataset.filterCount + '[]"]:checked').length;
+
+                    badge.textContent = count;
+                    badge.classList.toggle('d-none', count === 0);
+                    badge.closest('button').classList.toggle('is-active', count > 0);
+                });
+
+                form.querySelectorAll('input[type="radio"]:checked').forEach(function (radio) {
+                    var dropdown = radio.closest('.dropdown');
+
+                    dropdown.querySelector('[data-button-label]').textContent = radio.nextElementSibling.textContent.trim();
+                    dropdown.querySelector('button').classList.toggle('is-active', radio.value !== dropdown.dataset.default);
+                });
+
+                var changed = new URLSearchParams(new FormData(form)).toString() !== applied;
+
+                hint.classList.toggle('invisible', !changed);
+                submit.classList.toggle('btn-dark', changed);
+                submit.classList.toggle('btn-jobbank-green', !changed);
+            }
+
+            form.addEventListener('input', refresh);
+            form.addEventListener('change', refresh);
+
+            form.addEventListener('submit', function () {
+                submit.disabled = true;
+                submit.innerHTML = '<span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Søger';
+                results.classList.add('is-loading');
+                results.setAttribute('aria-busy', 'true');
+            });
+
+            window.addEventListener('pageshow', function (event) {
+                if (event.persisted) {
+                    submit.disabled = false;
+                    submit.textContent = submitText;
+                    results.classList.remove('is-loading');
+                    results.removeAttribute('aria-busy');
+                    refresh();
+                }
+            });
+        })();
+    </script>
 
 </x-site>
