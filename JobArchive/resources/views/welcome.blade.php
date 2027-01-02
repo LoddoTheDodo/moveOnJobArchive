@@ -287,6 +287,7 @@
 
                     $aLines = [];
                     $aDates = [];
+                    $iMaxJobs = 1;
 
                     foreach($result["jobs_dates"]["buckets"] as $aJob) {
                         $sDate = $aJob["key_as_string"];
@@ -295,8 +296,13 @@
                             $oPoint = new Point(x: count($aLines), y: $aJob['doc_count']);
                             array_push($aLines, $oPoint);
                             array_push($aDates, $sDate);
+                            $iMaxJobs = max($iMaxJobs, $aJob["doc_count"]);
                         }
                     }
+
+                    $iGridLines = min(3, $iMaxJobs);
+                    $iYAxisMax = (int) ceil($iMaxJobs / $iGridLines) * $iGridLines;
+                    $iLastX = max(1, count($aLines) - 1);
 
                     $oChart = new Chart(
                         width: 400,
@@ -307,12 +313,12 @@
                         rightMargin: 0,
                         viewBox: "-10 -5 500 115",
                         background: "none",
-                        grid: new Grid(lines: 3),
+                        grid: new Grid(lines: $iGridLines),
                         xAxis: new XAxis(color: "#F8F9FA", maxValue: count($aLines), annotations: [
-                            new XAxisLineAnnotation(x: 1, color: "transparent", label: $aDates[0] ?? "", labelColor: "#6C757D", labelOffsetX: -40, textTopMargin: 45),
-                            new XAxisLineAnnotation(x: count($aLines), color: "transparent", label: $aDates[count($aLines) - 1] ?? "", labelColor: "#6C757D", labelOffsetX: -40, textTopMargin: 45)
+                            new XAxisLineAnnotation(x: 0, color: "transparent", label: $aDates[0] ?? "", labelColor: "#6C757D", labelOffsetX: -40, textTopMargin: 45),
+                            new XAxisLineAnnotation(x: $iLastX, color: "transparent", label: $aDates[$iLastX] ?? "", labelColor: "#6C757D", labelOffsetX: -40, textTopMargin: 45)
                         ]),
-                        yAxis: new YAxis(fontSize: 14, color: "#6C757D", title: "antal jobs"),
+                        yAxis: new YAxis(fontSize: 14, color: "#6C757D", title: "antal jobs", maxValue: $iYAxisMax),
                         series: [
                             new Lines(
                                 lines: [
