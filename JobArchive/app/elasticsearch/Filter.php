@@ -3,8 +3,6 @@ namespace App\elasticsearch;
 // Bygger  forespørgslen. Går gennem search.php
 class Filter
 {
-    // Felter, søgeordet leder
-    private const TEXT_FIELDS = ['title^2', 'extractedContent', 'jobData.resume'];
     // Valg i periode
     private const PERIODS = [
         '1' => 'now-1y/d',
@@ -45,6 +43,10 @@ class Filter
             $this->text($input['q'] ?? null),
         ]));
 
+        $should = array_key_exists("q", $input) ? [
+            'match' => ['extractedContent' => trim($input['q'])]
+        ] : null;
+
         // Krav uddannelse, periode sorter
         $filter = array_values(array_filter([
             $this->categories($input['education'] ?? []),
@@ -58,10 +60,16 @@ class Filter
             return ['match_all' => new \stdClass()];
         }
 
-        return ['bool' => [
+        $elasticQuery = ['bool' => [
             'must' => $must ?: [['match_all' => new \stdClass()]],
             'filter' => $filter,
         ]];
+
+        if ($should) {
+            $elasticQuery["bool"]["should"] = $should;
+        }
+
+        return $elasticQuery;
     }
 
     // Søgeord "citat" giver frase søgning
@@ -75,8 +83,7 @@ class Filter
 
         return ['simple_query_string' => [
             'query' => $text,
-            'fields' => self::TEXT_FIELDS,
-            'default_operator' => 'and',
+            'fields' => ['title'],
         ]];
     }
 

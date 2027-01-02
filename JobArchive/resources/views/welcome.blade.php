@@ -307,12 +307,12 @@
                         rightMargin: 0,
                         viewBox: "-10 -5 500 115",
                         background: "none",
-                        grid: new Grid(lines: 4),
+                        grid: new Grid(lines: 3),
                         xAxis: new XAxis(color: "#F8F9FA", maxValue: count($aLines), annotations: [
                             new XAxisLineAnnotation(x: 1, color: "transparent", label: $aDates[0] ?? "", labelColor: "#6C757D", labelOffsetX: -40, textTopMargin: 45),
                             new XAxisLineAnnotation(x: count($aLines), color: "transparent", label: $aDates[count($aLines) - 1] ?? "", labelColor: "#6C757D", labelOffsetX: -40, textTopMargin: 45)
                         ]),
-                        yAxis: new YAxis(fontSize: 13, color: "#6C757D"),
+                        yAxis: new YAxis(fontSize: 14, color: "#6C757D", title: "antal jobs"),
                         series: [
                             new Lines(
                                 lines: [
