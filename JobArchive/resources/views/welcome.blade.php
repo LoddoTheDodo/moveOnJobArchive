@@ -331,13 +331,22 @@
                                 ]
                             )
                         ]
-                    )
+                    );
+
+                    // company initials
+
+                    $sCompany = $result["hits"]["hits"]["hits"][0]["_source"]['companyName'] ?? 'Ukendt Virksomhed';
+                    preg_match_all('/\b\w+\b/iu', $sCompany, $matches);
+                    $sInitials = mb_substr($matches[0][0], 0, 1);
+                    if (isset($matches[0][1])) {
+                        $sInitials .= mb_substr($matches[0][1], 0, 1);
+                    }
                 @endphp
                 <div class="card border-0 shadow-sm overflow-hidden">
                     <div class="card-body p-4">
                         <div class="row align-items-center mb-4">
                             <div class="col-sm-5">
-                                <div class="bg-black" style="width: 120px; height: 40px;"></div>
+                                <span class="recommended-company-mark">{{ $sInitials }}</span>
                             </div>
                             <div class="col-sm-7 text-sm-end">
                                 <h3 class="h5 fw-bold mb-0">{{ data_get($result, 'hits.hits.hits.0._source.companyName', 'Ukendt firma') }}</h3>
